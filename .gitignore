@@ -1,0 +1,20 @@
+# model weights (download separately, see README)
+pretrained_models/*
+!pretrained_models/1.txt
+
+# caches produced by the pipeline (DDIM inversion / clusters)
+processed_data/
+**/processed_data/
+
+# experiment outputs (large; regenerate with experiments/*.sh)
+outputs/
+
+# gradio uploads
+uploads/
+
+# python
+__pycache__/
+*.pyc
+
+# logs / scratch
+*.log

@@ -1,0 +1,14 @@
+# Low-confidence ("hard") cases: at least one content cluster has match similarity < 0.35 in earlier runs.
+# Each case is run 3x: base (original method), global fallback, weak fallback (see run_fallback.sh)
+gA_c0004_PA009            content/0004.png style/PixelArt/PA009.png
+gA_c0005_PA001            content/0005.png style/PixelArt/PA001.png
+gA_c0005_PA004            content/0005.png style/PixelArt/PA004.png
+gA_c0007_CN_nomatch       content/0007.png style/ChineseStyle/CN005.png style/ChineseStyle/CN008.png style/ChineseStyle/CN012.png style/ChineseStyle/CN015.png style/ChineseStyle/CN016.png
+gA_c0007_AB_nomatch       content/0007.png style/Abstract/AB001.png style/Abstract/AB002.png style/Abstract/AB005.png
+gB_c0010_AB_nomatch       content/0010.png style/Abstract/AB001.png style/Abstract/AB002.png style/Abstract/AB003.png
+gB_c0010_CN_nomatch       content/0010.png style/ChineseStyle/CN001.png style/ChineseStyle/CN003.png style/ChineseStyle/CN007.png style/ChineseStyle/CN015.png style/ChineseStyle/CN016.png
+gB_c0010_CN_nomatch_strict content/0010.png style/ChineseStyle/CN007.png style/ChineseStyle/CN015.png style/ChineseStyle/CN016.png
+gB_model_OilPainting_all  content/model.jpg style/OilPainting/*.png
+gB_linear_OilPainting_all content/linear_test.png style/OilPainting/*.png
+# model_2 portrait vs Romanticism without the only frontal portrait (005); 002/006 have figures seen from behind
+gC_model2_Romanticism_no005 content/model_2.jpg style/Romanticism/Romanticism001.png style/Romanticism/Romanticism002.png style/Romanticism/Romanticism003.png style/Romanticism/Romanticism004.png style/Romanticism/Romanticism006.png

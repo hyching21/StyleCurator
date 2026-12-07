@@ -34,6 +34,23 @@ MODEL_NAME = "pretrained_models/runwayml_stable-diffusion-v1-5"
 VAE_PATH = ""
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+# Gradio runs event handlers in worker threads. When precompute (fired on input change) and
+# run_style_transfer overlap, two threads hit torch.linalg's lazy init at once and fail with
+# "RuntimeError: lazy wrapper should be called at most once". Init it here on the main thread,
+# and serialize all GPU work with one lock (also avoids OOM / cache-file races between them).
+import threading
+import functools
+if DEVICE.type == "cuda":
+    torch.linalg.qr(torch.randn(8, 4, device=DEVICE))
+_GPU_LOCK = threading.Lock()
+
+def _gpu_locked(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with _GPU_LOCK:
+            return fn(*args, **kwargs)
+    return wrapper
+
 UPLOAD_DIR = "uploads"
 OUTPUT_DIR = "outputs"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -450,6 +467,9 @@ button { font-weight: 500 !important; border-radius: 0px !important; transition:
 /* Layout Grid Constraints */
 .pr-main { padding-right: 16px; height: 100vh; overflow-y: auto; }
 """
+
+precompute = _gpu_locked(precompute)
+run_style_transfer = _gpu_locked(run_style_transfer)
 
 with gr.Blocks(title="StyleGallery Pro", css=PR_CSS, theme=gr.themes.Base()) as demo:
     

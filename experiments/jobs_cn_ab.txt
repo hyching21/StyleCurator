@@ -1,0 +1,18 @@
+# content 0007 = man in suit, blue background; content 0010 = elephant on grassland + sky
+# *_all   : every image in the style folder (the method may find a semantic match)
+# *_nomatch: hand-picked images with nothing semantically matching the content
+
+# 0007 (person): no people / faces in the styles
+c0007_CN_all      content/0007.png style/ChineseStyle/*.png
+c0007_CN_nomatch  content/0007.png style/ChineseStyle/CN005.png style/ChineseStyle/CN008.png style/ChineseStyle/CN012.png style/ChineseStyle/CN015.png style/ChineseStyle/CN016.png
+c0007_AB_all      content/0007.png style/Abstract/*.png
+c0007_AB_nomatch  content/0007.png style/Abstract/AB001.png style/Abstract/AB002.png style/Abstract/AB005.png
+
+# 0010 (elephant + grass + sky): no animals, no landscape / sky / ground
+c0010_CN_all      content/0010.png style/ChineseStyle/*.png
+c0010_CN_nomatch  content/0010.png style/ChineseStyle/CN001.png style/ChineseStyle/CN003.png style/ChineseStyle/CN007.png style/ChineseStyle/CN015.png style/ChineseStyle/CN016.png
+c0010_AB_all      content/0010.png style/Abstract/*.png
+c0010_AB_nomatch  content/0010.png style/Abstract/AB001.png style/Abstract/AB002.png style/Abstract/AB003.png
+
+# 0010 strict no-match: objects only, no scene / sky / ground, no people / animals
+c0010_CN_nomatch_strict  content/0010.png style/ChineseStyle/CN007.png style/ChineseStyle/CN015.png style/ChineseStyle/CN016.png

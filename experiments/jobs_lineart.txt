@@ -1,0 +1,20 @@
+# Line-art colorization: content = line drawing, style = colored reference(s) with matching semantics
+# Split for 2 GPUs with no shared images (avoids cache write races): tag g1 / g2 in the name
+
+# g1: LD003 woman face sketch
+g1_LD003_AS001         style/LineDrawing/LD003.png style/AnimeStyle/AS001.png
+g1_LD003_faces         style/LineDrawing/LD003.png style/AnimeStyle/AS001.png style/TwoDimensional/TD002.png style/TwoDimensional/TD003.png
+
+# g2: LD006 cartoon girl, LD004 line mountains
+g2_LD006_TD001         style/LineDrawing/LD006.png style/TwoDimensional/TD001.png
+g2_LD006_anime         style/LineDrawing/LD006.png style/AnimeStyle/AS002.png style/TwoDimensional/TD001.png style/TwoDimensional/TD004.png
+g2_LD004_TD006         style/LineDrawing/LD004.png style/TwoDimensional/TD006.png
+g2_LD004_mountains     style/LineDrawing/LD004.png style/AnimeStyle/AS008.png style/AnimeStyle/AS009.png style/TwoDimensional/TD006.png
+
+# user's line art (anime girl + rabbit)
+g1_linear_TD001        content/linear_test.png style/TwoDimensional/TD001.png
+g1_linear_anime        content/linear_test.png style/TwoDimensional/TD001.png style/TwoDimensional/TD002.png style/AnimeStyle/AS002.png
+
+# user's line art with whole painting folders (no shared images between g1/g2)
+g1_linear_Monet_all        content/linear_test.png style/Monet/*.png
+g2_linear_OilPainting_all  content/linear_test.png style/OilPainting/*.png
