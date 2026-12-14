@@ -1,4 +1,4 @@
-"""Online 41-word pass followed by at most one targeted 57/65-word search."""
+"""Content-conditioned detection with at most one targeted follow-up."""
 from time import perf_counter
 
 import numpy as np
@@ -7,13 +7,14 @@ from PIL import Image
 from segment_anything import SamPredictor, sam_model_registry
 from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
 
-from ._settings import RULES, SETTINGS, VOCAB, EXTRA_TERMS, WORDS
+from ._settings import RULES, SETTINGS, ROLE_ALIASES
+from ._prompts import vocabulary
 from ._animals import box_gate
 from ._buildings import branch
 from ._geometry import EMPTY, scene
 from ._masks import reduce_boxes
 from ._policy import View, decide, kind
-from ._vocabulary import AUXILIARY, semantics, terms
+from ._vocabulary import AUXILIARY, semantics
 
 
 class Engine:
@@ -30,9 +31,7 @@ class Engine:
         segmenter = sam_model_registry["vit_b"]()
         segmenter.load_state_dict(torch.load(sam, map_location="cpu", weights_only=True))
         self.sam = {1024: SamPredictor(segmenter.to(device=device, dtype=torch.float32).eval())}
-        self.roles = {word: role for role, values in EXTRA_TERMS.items() for word in values}
-        self.token_plan = {k: self.batches(v) for k, v in VOCAB.items()}
-        assert self.token_plan["V0"] == [WORDS]
+        self.roles = {word: role for role, values in ROLE_ALIASES.items() for word in values}
 
     @torch.inference_mode()
     def encode(self,image,size):
@@ -92,7 +91,7 @@ class Engine:
         return grouped
 
     @torch.inference_mode()
-    def detect(self,image,size,prompts,extended=True):
+    def detect(self,image,size,prompts):
         processor=self.processors[size]
         boxes=[]
         for batch,prompt in enumerate(prompts):
@@ -105,18 +104,19 @@ class Engine:
                 self.dino(**tensor),input_ids=tensor["input_ids"],threshold=RULES["grounding_box_threshold"],
                 text_threshold=RULES["grounding_text_threshold"],target_sizes=[image.size[::-1]])[0]
             for raw,b,s in zip(results["text_labels"],results["boxes"].tolist(),results["scores"].tolist()):
-                kind,aliases=semantics(raw,self.roles if extended else {})
+                # A targeted question is not evidence of the returned object's role.
+                # For example, a building follow-up on a landscape may return "tree".
+                kind,aliases=semantics(raw,self.roles)
                 valid=bool(np.isfinite(b).all())
-                # Preserve legacy word interpretation for all V0 decisions.
-                boxes.append(dict(ordinal=len(boxes),term=raw,role=kind,semantic_tokens=aliases if extended else sorted(terms(raw)),
+                boxes.append(dict(ordinal=len(boxes),term=raw,role=kind,semantic_tokens=aliases,
                                   score=float(s),raw_box=b if valid else None,box=np.clip(b,0,512).tolist() if valid else None,
                                   prompt_batch=batch))
             self.prompt_log.append(dict(text=prompt,tokens=tokens,tensor_shape=shape,forward_and_decode_seconds=perf_counter()-before))
         kept=reduce_boxes(boxes,RULES)
         return boxes,kept,[1,3,size,size]
 
-    def locate(self,image,size):
-        boxes,kept,shape=self.detect(image,size,self.token_plan[self.vocab_key],extended=self.vocab_key!="V0")
+    def locate(self,image,size,words):
+        boxes,kept,shape=self.detect(image,size,self.batches(words))
         self.boxes,self.kept=boxes,kept
         return boxes,kept,shape
 
@@ -151,9 +151,9 @@ class Engine:
         masks, audit = self.outcome()
         return View(audit, masks)
 
-    def _additional(self, tile, version):
+    def _additional(self, tile, version, words):
         self.reset(version)
-        self.locate(tile, 800)
+        self.locate(tile, 800, words)
         # The animal check uses boxes only. No new mask can overwrite the original animal.
         if version == "V1":
             prompts = [(i, b["box"], None) for i, b in enumerate(self.kept)
@@ -164,9 +164,11 @@ class Engine:
                     self.decode(state, 1024, prompts[i:i+4])
         return self._view()
 
-    def _base(self, tile, original):
+    def _base(self, tile, original, words):
         self.reset("V0")
-        boxes, kept, _ = self.locate(tile, 800)
+        boxes, kept, _ = self.locate(tile, 800, words)
+        if not kept:
+            return original.copy(), "no_boxes" if words else "empty_vocabulary"
         pure, clouds = scene(kept)
         if pure and not clouds:
             return original.copy(), "sky"
@@ -198,11 +200,33 @@ class Engine:
     def run(self, image, original):
         tile = image.resize((512, 512), Image.Resampling.BICUBIC)
         try:
-            base, route = self._base(tile, original)
-            labels, reason, lookup = decide(
-                original, base, self._view(), lambda key: self._additional(tile, key)
-            )
-            return labels, {"first_pass": route, "extra_search": lookup, "decision": reason}
+            with vocabulary(self.dino.device) as vlm:
+                words = vlm.generate(image, "content")
+                base, route = self._base(tile, original, words)
+                first = self._view()
+                searches = [self._report(first)]
+
+                def follow_up(version, target):
+                    extra = vlm.generate(image, target)
+                    # Only the image's own phrases can enter either search.
+                    combined = list(dict.fromkeys(words + extra))
+                    if not extra:
+                        return View({"raw_boxes": [], "kept": [], "masks": []}, EMPTY)
+                    view = self._additional(tile, version, combined)
+                    searches.append(self._report(view))
+                    return view
+
+                labels, reason, lookup = decide(original, base, first, follow_up)
+                return labels, dict(first_pass=route, extra_search=lookup, decision=reason,
+                                    vocabulary=vlm.history, qwen_load_seconds=vlm.load_seconds,
+                                    searches=searches)
         finally:
             self.sam[1024].reset_image()
             self.mask_log = []
+
+    @staticmethod
+    def _report(view):
+        return dict(prompts=view.audit["prompt_batches"],
+                    kept=[dict(term=b["term"], role=b["role"], score=b["score"], box=b["box"])
+                          for b in view.boxes()],
+                    masks=view.audit["masks"])

@@ -8,10 +8,6 @@ RULES = {"threads":8,"seed":42,"inversion_steps":15,"grid":64,"resolution":512,"
          "max_selected":6,"nested_overlap":.9,"nested_max_ratio":.8,"overlap":.2,
          "foreground_iou":.6,"face_iou":.8,"coat_iou":.6,"regression_drop":.05,"background_drop":.1,
          "locator_recall":.7,"locator_area":3.}
-WORDS = ("person. face. hair. shirt. jacket. coat. suit. dog. cat. bird. bear. elephant. horse. cow. deer. "
-         "fruit. apple. bottle. kettle. cup. bowl. backpack. umbrella. chair. potted plant. plant. flower. "
-         "tree. bush. building. house. bridge. roof. wall. window. sky. cloud. mountain. water. grass. shadow.")
-RULES["max_words"] = len(WORDS.split(". "))
 
 SETTINGS = {'C3': {'batch_size': 4},
  'G2': {'bbox_iou': 0.8,
@@ -37,7 +33,8 @@ POLICY = {'area_cells': [12, 3481],
  'parent_coverage_min': 0.8,
  'person_area_min': 0.1}
 
-EXTRA_TERMS = {'animal': ['giraffe'],
+# Recognition aliases for detector output only. Never appended to a prompt.
+ROLE_ALIASES = {'animal': ['giraffe'],
  'building': ['skyscraper'],
  'building_part': ['balcony'],
  'garment': ['tank top',
@@ -58,13 +55,6 @@ EXTRA_TERMS = {'animal': ['giraffe'],
                     'hand',
                     'exposed skin'],
  'water': ['sea', 'lake']}
-
-PORTRAIT = ['neck', 'ear', 'bare shoulder', 'upper arm', 'forearm', 'hand', 'exposed skin', 'tank top',
- 'camisole', 'sleeveless top', 't-shirt', 'blouse', 'sweater', 'blazer', 'hoodie', 'sleeve']
-
-GENERAL = ['giraffe', 'vase', 'boat', 'ship', 'sea', 'lake', 'skyscraper', 'balcony']
-BASE = WORDS.rstrip(".").split(". ")
-VOCAB = {"V0": BASE, "V1": BASE + PORTRAIT, "V2": BASE + PORTRAIT + GENERAL}
 
 
 def canonical(labels):

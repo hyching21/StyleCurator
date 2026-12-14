@@ -30,7 +30,8 @@ def inner_mask(box):
 
 
 def scene(boxes):
-    pure=any("sky" in words(b) for b in boxes) and not any(words(b)&(BUILDING|PEOPLE|ANIMALS) for b in boxes)
+    # An open-set foreground (e.g. a sailboat) must not disappear under the sky shortcut.
+    pure=any("sky" in words(b) for b in boxes) and all(words(b) <= {"sky", "cloud"} for b in boxes)
     clouds=[b["ordinal"] for b in boxes if "cloud" in words(b) and area(b["box"])>=.20*512**2]
     return pure,clouds
 

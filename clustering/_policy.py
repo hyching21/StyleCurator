@@ -150,10 +150,10 @@ class Control:
 def decide(original, base, first, fetch):
     control = Control(original, base, first, POLICY)
     if control.restore:
-        labels, info = control.rescue(fetch("V2"))
+        labels, info = control.rescue(fetch("V2", "animal"))
         return labels, info["reason"], "V2"
     if control.need:
-        added = fetch("V1")
+        added = fetch("V1", control.need)
         animals = control.animal_maps + [
             inner_mask(b["box"]) for b in added.boxes() if kind(b) == "animal"
         ]

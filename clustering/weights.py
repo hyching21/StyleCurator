@@ -61,6 +61,25 @@ def _download(url, path, digest):
             tmp.replace(path)
 
 
+def prepare_qwen(check):
+    from huggingface_hub import snapshot_download
+    from ._prompts import MODEL, REVISION
+
+    # Honor the same local override as Vocabulary.load. No download during inference.
+    folder = os.environ.get("STYLEGALLERY_QWEN")
+    if not folder:
+        folder = snapshot_download(repo_id=MODEL, revision=REVISION, local_files_only=check,
+                                   allow_patterns=["*.json", "merges.txt", "model.safetensors"])
+    root = Path(folder)
+    for name in ("config.json", "tokenizer.json", "tokenizer_config.json", "chat_template.json",
+                 "preprocessor_config.json", "video_preprocessor_config.json", "generation_config.json",
+                 "vocab.json", "merges.txt"):
+        if not (root / name).is_file():
+            raise FileNotFoundError(root / name)
+    _check(root / "model.safetensors", "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0")
+    return root
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Only check files already on disk")
@@ -73,3 +92,4 @@ if __name__ == "__main__":
         _download(SAM_URL, sam, PINS["sam"])
     for path in verify():
         print(f"Verified {path}")
+    print(f"Verified {prepare_qwen(args.check)}")

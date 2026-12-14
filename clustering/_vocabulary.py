@@ -5,10 +5,22 @@ from . import _geometry as geometry
 GARMENTS={"shirt","jacket","coat","suit"}
 AUXILIARY={"skin_candidate","garment_guard","building_part","ambiguous"}
 BACKGROUND={"sky","cloud","mountain","grass","water","sea","lake","building","wall"}
+ALIASES = {
+    "man": "person", "woman": "person", "girl": "person", "boy": "person", "child": "person",
+    "people": "person", "men": "person", "women": "person", "human": "person",
+    "clothing": "shirt", "clothes": "shirt", "dress": "shirt", "rooftop": "roof",
+}
+KNOWN = GARMENTS | geometry.ANIMALS | BACKGROUND | {"person","face","window","house","roof","skyscraper"}
 
 
 def terms(text):
-    return set(re.findall(r"[a-z]+",text.lower()))
+    # Map only tokens consumed by existing rules. Keep the detector's actual text unchanged.
+    out=set()
+    for word in re.findall(r"[a-z]+",text.lower()):
+        if word.endswith("s") and word[:-1] in KNOWN:
+            word=word[:-1]
+        out.add(ALIASES.get(word, word))
+    return out
 
 
 def semantics(raw,roles):
@@ -37,8 +49,8 @@ def semantics(raw,roles):
     # supply aliases for the pre-existing route, including its person veto.
     if kind in ("skin_candidate","garment_guard","garment") and roles.get(label):
         singles={"person"} if kind=="skin_candidate" else {"shirt"}
-    if kind=="building" and "skyscraper" in singles:
-        singles={"building"}
+    if kind=="building":
+        singles.add("building")
     if kind=="water" and singles&{"sea","lake"}:
         singles={"water"}
     if roles_present&{"skin_candidate","garment_guard"}:

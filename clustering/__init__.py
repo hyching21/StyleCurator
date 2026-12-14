@@ -75,6 +75,9 @@ def refine_content(content_dict, image_path=None, *, device=None, verbose=True):
     image = content_dict["image"] if image_path is None else image_path
     mask, report = refine_mask(image, content_dict["mask"], device=device, return_info=True)
     if verbose:
+        for item in report["vocabulary"]:
+            print(f"[Semantic Clustering] {item['target']} ({item['seconds']:.2f}s) "
+                  f"{', '.join(item['words']) or '(empty)'}", flush=True)
         print(f"[Semantic Clustering] groups {report['groups_before']} -> {report['groups_after']} | "
               f"base={report['first_pass']} | extra={report['extra_search'] or '-'} | "
               f"decision={report['decision']}", flush=True)

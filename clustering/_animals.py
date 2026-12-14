@@ -17,7 +17,7 @@ def animals(kept,scene_result=None):
     s=SETTINGS["G2"]
     veto=sorted({v for box in kept for v in words(box) if v in s["negative_words"]})
     _,clouds=scene(kept) if scene_result is None else scene_result
-    found=[b for b in kept if words(b)&ANIMALS]
+    found=[b for b in kept if words(b)&ANIMALS or b.get("role")=="animal"]
     confidence=[b["ordinal"] for b in found if b["score"]<s["confidence"]]
     return found,{"eligible":bool(found and not veto and not clouds and not confidence),"veto":veto,
                   "large_cloud":clouds,"animals":[b["ordinal"] for b in found],"low_confidence":confidence}
