@@ -58,6 +58,33 @@ class FallbackStyleGallery(StyleGallery):
         finally:
             utils.content_loss = orig
 
+    # ---------- retrieved paintings restricted to the region they were retrieved for ----------
+    added_for = None   # {content cluster id: style index of the painting added for it}
+
+    def configure_added(self, added_for=None):
+        """Every other region (and the global fallback) only sees the original gallery (None = no restriction)."""
+        self.added_for = {int(k): int(v) for k, v in added_for.items()} if added_for else None
+
+    def match_content_style_clusters(self, content_features, content_mask, content_image_path, style_dicts):
+        if not self.added_for:
+            return super().match_content_style_clusters(content_features, content_mask, content_image_path, style_dicts)
+        gallery = [i for i in range(len(style_dicts)) if i not in self.added_for.values()]
+        cpu, cuda = torch.get_rng_state(), torch.cuda.get_rng_state_all()
+        out = {}
+        for own in [None] + sorted(set(self.added_for.values())):
+            idx = gallery + ([] if own is None else [own])
+            # same random state each time: the matching builds a randomly initialised Transformer
+            torch.set_rng_state(cpu)
+            torch.cuda.set_rng_state_all(cuda)
+            m = super().match_content_style_clusters(content_features, content_mask, content_image_path,
+                                                     [style_dicts[i] for i in idx])
+            for c, v in m.items():
+                if self.added_for.get(int(c)) == own:
+                    out[c] = dict(v, style_dict_index=idx[v["style_dict_index"]])
+        missing = set(self.added_for) - {int(c) for c in out}
+        assert not missing, f"added_for names unknown content clusters {missing}"
+        return out
+
     def is_fallback(self, match_info):
         return self.fb_tau is not None and match_info is not None and match_info["similarity"] < self.fb_tau
 
@@ -79,11 +106,13 @@ class FallbackStyleGallery(StyleGallery):
             return results
 
         # whole-gallery keys/values: concatenate every style image along the token axis, per layer
+        added = set(self.added_for.values()) if self.added_for else set()
+        gallery = [sa for i, sa in enumerate(style_attn_dict) if i not in added]
         n_layers = len(style_attn_dict[0]["k"])
         # .float(): in the original path k/v (fp16) get multiplied by a float32 mask, which upcasts them;
         # do the same so SDPA sees matching dtypes with the float32 query.
-        gallery_k = [torch.cat([sa["k"][l] for sa in style_attn_dict], dim=2).float() for l in range(n_layers)]
-        gallery_v = [torch.cat([sa["v"][l] for sa in style_attn_dict], dim=2).float() for l in range(n_layers)]
+        gallery_k = [torch.cat([sa["k"][l] for sa in gallery], dim=2).float() for l in range(n_layers)]
+        gallery_v = [torch.cat([sa["v"][l] for sa in gallery], dim=2).float() for l in range(n_layers)]
 
         style_loss = 0.0
         for c_id, c_mask in precomputed_c_masks.items():
