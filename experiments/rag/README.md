@@ -69,7 +69,7 @@ EXTRA_ARGS="--match_only" bash experiments/run_jobs.sh 0 my_jobs.txt outputs/my_
 CUDA_VISIBLE_DEVICES=0 python experiments/rag/retrieve.py --jobs my_jobs.txt --scan outputs/my_rag/scan \
   --out outputs/my_rag/ret/all --verify --recolor
 # 3. Gram 門檻，寫出 outputs/my_rag/jobs_rag10.txt（rag10 = 面積 ≥ 10 %、不限區數）
-CUDA_VISIBLE_DEVICES=0 python experiments/rag/s12_prepare.py outputs/my_rag
+CUDA_VISIBLE_DEVICES=0 python experiments/rag/gate_jobs.py outputs/my_rag
 # 4. 生成：--rag_dir 讓每張補進的畫只給它的區域用；其餘低分區域走 fallback
 EXTRA_ARGS="--fb_tau 0.35 --fb_mode global --rag_dir outputs/my_rag/ret" \
   bash experiments/run_jobs.sh 0 outputs/my_rag/jobs_rag10.txt outputs/my_rag/rag
@@ -77,8 +77,6 @@ EXTRA_ARGS="--fb_tau 0.35 --fb_mode global --rag_dir outputs/my_rag/ret" \
 EXTRA_ARGS="--fb_tau 0.35 --fb_mode global --rag_dir outputs/my_rag/ret" \
   bash experiments/run_jobs.sh 0 my_jobs.txt outputs/my_rag/rag
 ```
-
-`s12_prepare.py` 的名字來自它最早用在 S12 分群的實驗，但它只讀 `retrieval.json`，原版分群也適用。
 
 ## 主要參數（`retrieve.py`）
 
@@ -98,10 +96,10 @@ EXTRA_ARGS="--fb_tau 0.35 --fb_mode global --rag_dir outputs/my_rag/ret" \
 | `../run_rag.sh` | 一鍵執行最終方法 |
 | `download_wikiart.py`、`build_index.py` | 下載 WikiArt、建 CLIP 索引 |
 | `retrieve.py` | 找低分區域、檢索、調色、驗證 |
-| `gram_gate.py`、`s12_prepare.py` | Gram 門檻與生成用的 job 檔 |
+| `gram_gate.py`、`gate_jobs.py` | Gram 門檻與生成用的 job 檔 |
 | `../fallback_pipeline.py`、`../run_match_test.py` | 生成：fallback 與「補進的畫只給對應區域」（`--rag_dir` / `--added_for`） |
 | `style_metrics.py` | Style Score、Block Gram、CSD 指標 |
 | `eval_rag.py`、`final_eval.py`、`eval40.py`、`restrict_eval.py` 等 | 實驗評估與對照圖（讀本機 `outputs/` 下的實驗結果） |
 | `RESULTS.md` | 實驗紀錄 |
 
-`../jobs_rag.txt` 是實驗用的 23 組（A：WikiArt 有對應畫派；B：沒有；O：對照組），`../jobs_rag_candidates.txt` 是挑選前的候選組合。
+`../jobs_rag.txt` 是實驗用的 23 組（A：WikiArt 有對應畫派；B：沒有；O：對照組），其中 A01、A02、A26 需要自備人像照，在檔案中已註解，`../jobs_rag_candidates.txt` 是挑選前的候選組合。

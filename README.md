@@ -141,14 +141,14 @@ bash experiments/run_jobs.sh 0 experiments/jobs_cn_ab.txt outputs/match_test
 bash experiments/run_jobs.sh 0 experiments/jobs_lineart.txt outputs/lineart
 EXTRA_ARGS="--c_ratio 0.15" NAME_SUFFIX=_c0.15 bash experiments/run_jobs.sh 0 experiments/jobs_lineart.txt outputs/lineart
 
-# (4) 人像照轉 OilPainting / LineDrawing → outputs/model/
+# (4) 人像照轉 OilPainting / LineDrawing → outputs/model/（需自備人像照，見下方說明）
 bash experiments/run_jobs.sh 0 experiments/jobs_model.txt outputs/model
 
 # (5) Fallback：每個 case 跑 base / global / weak → outputs/fallback/，然後評估
 bash experiments/run_fallback.sh 0 .
 python experiments/eval_fallback.py                  # → outputs/fallback/metrics.csv 和成對差異
 python experiments/score_distribution.py             # 需要先跑完 (1)(2)(5)；→ 分數分布圖、AUROC
-python experiments/vis_fallback.py outputs/fallback/gC_model2_Romanticism_no005   # 單一 case 的詳細對照圖
+python experiments/vis_fallback.py outputs/fallback/gB_c0010_AB_nomatch   # 單一 case 的詳細對照圖
 
 # (6) Painterly harmonization（15 組，合成圖已放在 content/harmony/）→ outputs/harmony/
 bash experiments/run_harmony_all.sh 0
@@ -157,6 +157,7 @@ python experiments/harmony_table.py                  # → harmony_table.md
 python experiments/harmony_overview.py               # → overview.png（全部 15 組）
 ```
 
+- job 檔中以 `#-` 開頭的行需要 `model.jpg`、`model_2.jpg` 或 `ania.jpg`。這三張圖的授權未確認，所以不放在 repo；沒有自備圖片時，重跑的組數會比第 4 節的結果少。
 - 單跑一組 harmonization：`bash experiments/run_harmony_all.sh 0 chicken_MO011`（第二個參數是名稱的 regex）。
 - 自己做新的合成圖：
 

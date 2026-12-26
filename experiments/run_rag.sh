@@ -39,7 +39,7 @@ done; }
 each ret
 
 # 3. Gram gate -> $OUT/jobs_rag10.txt (rag10 = area >= 10 %, no limit on the number of regions)
-CUDA_VISIBLE_DEVICES=${GPUS[0]} $PY experiments/rag/s12_prepare.py "$OUT" 2> "$OUT/tmp/gate.err" | grep " rag10 "
+CUDA_VISIBLE_DEVICES=${GPUS[0]} $PY experiments/rag/gate_jobs.py "$OUT" 2> "$OUT/tmp/gate.err" | grep " rag10 "
 
 # 4. generate
 {

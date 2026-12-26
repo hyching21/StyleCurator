@@ -1,11 +1,11 @@
-"""S12 clusters x RAG, step 2: Gram gate (same rule as gram_gate.py) and job files for the generation.
-Reads <root>/ret/*/<name>/retrieval.json (retrieve.py --recolor --verify on the S12 scan, min_area 0.04) and writes
+"""RAG, step 3 of run_rag.sh: Gram gate (same rule as gram_gate.py) and job files for the generation.
+Reads <root>/ret/*/<name>/retrieval.json (retrieve.py --recolor --verify) and writes
 <root>/jobs_<arm>.txt for three arms that share the same candidates:
   rag      same limits as the original benchmark: area >= 0.10, the 2 largest low clusters
   rag10    area >= 0.10, no limit on the number of clusters
-  ragfine  every low cluster with area >= 0.04
+  ragfine  every low cluster that was retrieved (retrieve.py --min_area)
 Both are written for tau 0.35 (as retrieved) and tau 0.30 (suffix 30): the same scores, only re-thresholded.
-Usage: CUDA_VISIBLE_DEVICES=<gpu> python experiments/rag/s12_prepare.py [root]"""
+Usage: CUDA_VISIBLE_DEVICES=<gpu> python experiments/rag/gate_jobs.py <root>"""
 import glob
 import json
 import os
@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gram_gate import Gram, GalleryGram  # noqa: E402
 
-root = sys.argv[1] if len(sys.argv) > 1 else "outputs/rag_s12"
+root = sys.argv[1]
 lines = {a + t: [] for t in ("", "30") for a in ("rag", "rag10", "ragfine")}
 for f in sorted(glob.glob(f"{root}/ret/*/*/retrieval.json")):
     r = json.load(open(f))

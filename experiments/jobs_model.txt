@@ -1,3 +1,5 @@
+# Lines starting with "#-" need a content photo that is not in this repo (model.jpg, model_2.jpg, ania.jpg):
+# add the photo to content/ and remove "#- " to run them.
 # content/model.jpg (360x480, stretched to 512x512 by the pipeline) x whole style folders
-model_OilPainting_all   content/model.jpg style/OilPainting/*.png
-model_LineDrawing_all   content/model.jpg style/LineDrawing/*.png
+#- model_OilPainting_all   content/model.jpg style/OilPainting/*.png
+#- model_LineDrawing_all   content/model.jpg style/LineDrawing/*.png

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the frozen RAG benchmark (experiments/jobs_rag.txt) on several GPUs.
 # Usage: bash experiments/run_rag_bench.sh <gpu_list e.g. 0,3,4,5> [retrieve args, e.g. --rerank gram]
-#   env: PY=/path/to/python  OUT=outputs/rag/bench  CLAIM=1 (claim each GPU first, see run_jobs.sh)
+#   env: PY=/path/to/python  OUT=outputs/rag/bench
 #
 # 1. retrieve.py --verify for the hard runs (A*, B*)       -> $OUT/retrieval/
 # 2. generation, each in its own folder under $OUT:

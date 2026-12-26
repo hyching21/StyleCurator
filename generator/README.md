@@ -68,7 +68,7 @@ used, per region), `args.json`, and the folder `reference/` with `generated.png`
 
 - `--prompt "a cat"` sets the object by hand and skips the captioner.
 - `--generated_image path.png` uses an existing reference and skips the captioner and SDXL.
-- `--edges canny` uses plain Canny edges (variant N2) instead of the simplified ones (N4).
+- `--edges canny` uses plain Canny edges instead of the simplified ones.
 - `--bbox X0 Y0 X1 Y1` sets the content region for the edges by hand.
 
 Generate a reference without the style transfer:
@@ -98,7 +98,7 @@ See `main()` in `run.py` for the full sequence.
 | Parameter | Value |
 |---|---|
 | Low-confidence threshold `--fb_tau` | 0.35 |
-| Edges `--edges` | `simple` (N4): Canny at 192 px after Gaussian blur (sigma 1.5), redrawn at 768 px |
+| Edges `--edges` | `simple`: Canny at 192 px after Gaussian blur (sigma 1.5), redrawn at 768 px |
 | Canny thresholds | 50 / 200 |
 | Captioner | `Qwen/Qwen3-VL-2B-Instruct`, greedy, at most 10 words, color words removed |
 | ControlNet scale `--controlnet_scale` / end | 0.2 / 0.8 |

@@ -94,7 +94,7 @@ def save_match_vis(content_path, content_mask, style_paths, style_masks, matches
 
 
 def rag_targets(rag_dir, name, styles):
-    """{content cluster: index in styles of the painting chosen for it}, from retrieve.py / gram_gate.py / s12_prepare.py."""
+    """{content cluster: index in styles of the painting chosen for it}, from retrieve.py / gram_gate.py / gate_jobs.py."""
     import glob
     fs = [f for x in ("gated.json", "retrieval.json") for f in glob.glob(f"{rag_dir}/**/{name}/{x}", recursive=True)]
     if not fs:  # retrieve.py writes no record when no region is below tau: nothing was added

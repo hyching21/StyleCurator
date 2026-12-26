@@ -13,7 +13,7 @@ StyleGallery 原本依特徵分群，同一群可能混合臉、頭髮和衣服�
 4. 沿用原本的觸發條件。缺衣物或建築時，讓同一個模型再看完整原圖，針對該類別補詞。需檢查動物保護時改問動物。每張至多補查一次，只合併該圖兩次動態產生的詞。空答不套用任何預設詞。
 5. 將單複數和常見別名對應到原有的部位與動物判斷規則。新物件也可參與一般遮罩篩選。只有偵測到天空且沒有雲以外的其他物件時，才套用原本的天空處理。
 
-推論設定與組內 [Generator 的 caption.py](https://github.com/hyching21/CVPDL-Final-Project/blob/feat/reference-generator/generator/caption.py) 一致，使用相同模型、BF16、chat template、greedy decoding 及 32 個新 token 上限。本模組可獨立執行，直接讀取整張內容圖。提示詞截斷時捨棄最後一個可能不完整的詞。無有效提示或無偵測框時保留原群圖。
+推論設定與組內 [Generator 的 caption.py](../generator/caption.py) 一致，使用相同模型、BF16、chat template、greedy decoding 及 32 個新 token 上限。本模組可獨立執行，直接讀取整張內容圖。提示詞截斷時捨棄最後一個可能不完整的詞。無有效提示或無偵測框時保留原群圖。
 
 | 檔案 | 內容 |
 |---|---|

@@ -48,13 +48,13 @@ def crop_region(image, bbox, size):
 
 
 def canny_edges(crop):
-    """Plain Canny at full resolution (variant N2)."""
+    """Plain Canny at full resolution."""
     edges = cv2.Canny(cv2.cvtColor(np.asarray(crop), cv2.COLOR_RGB2BGR), CANNY_LOW, CANNY_HIGH)
     return Image.fromarray(cv2.cvtColor(edges, cv2.COLOR_GRAY2RGB))
 
 
 def simple_edges(crop):
-    """Simplified Canny (variant N4, default): Canny on a small blurred copy, redrawn as 1 px lines at full size."""
+    """Simplified Canny (default): Canny on a small blurred copy, redrawn as 1 px lines at full size."""
     img = np.asarray(crop)
     small = cv2.resize(img, (SIMPLE_RES, SIMPLE_RES), interpolation=cv2.INTER_AREA)
     small = cv2.GaussianBlur(small, (0, 0), SIMPLE_SIGMA)

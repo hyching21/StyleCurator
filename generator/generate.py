@@ -56,7 +56,7 @@ def generate(pipe, crop, style_images, prompt, seed=42, edges="simple", controln
 
 def add_generation_args(p):
     p.add_argument("--prompt", help='the object only, e.g. "a cat" (default: described automatically)')
-    p.add_argument("--edges", choices=sorted(EDGES), default="simple", help="simple = N4 (default), canny = N2")
+    p.add_argument("--edges", choices=sorted(EDGES), default="simple", help="simple = simplified Canny (default), canny = plain Canny")
     p.add_argument("--controlnet_scale", type=float, default=CONTROLNET_SCALE)
 
 

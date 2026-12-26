@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from eval_rag import DEV, Gram, lab_stats, load, lpips, ssim, up  # noqa: E402
 from restrict_run import F, N, OUT, source, targets  # noqa: E402
 
-RUNS = {arm: sorted(os.listdir(f"{OUT}/{arm}")) for arm in ("orig", "s12")}  # cases with an added painting
-CASES = sorted(set(RUNS["orig"] + RUNS["s12"]))
+RUNS = {arm: sorted(os.listdir(f"{OUT}/{arm}")) for arm in ("orig",)}  # cases with an added painting
+CASES = RUNS["orig"]
 KEYS = ["content_lpips", "content_ssim", "style_gram", "palette_dist", "regT_lpips", "regT_gram", "regK_gram", "keep_lpips"]
 lp = lpips.LPIPS(net="vgg", spatial=True, verbose=False).to(DEV).eval()
 gram, rows = Gram(lp), []
@@ -29,9 +29,9 @@ for j, t in enumerate(["content", "region with painting", "added painting(s)", "
 y = 24
 for n in CASES:
     for arm in [x for x in RUNS if n in RUNS[x]]:
-        rag, fb, _, scan = source(arm, n)
+        rag, fb, _, scan = source(n)
         a = json.load(open(rag + "/args.json"))
-        t = targets(arm, n, a["style_images"])
+        t = targets(n, a["style_images"])
         runs = {"fallback": fb, "rag": rag, "restricted": f"{OUT}/{arm}/{n}"}
         sc, mr = json.load(open(scan + "/matches.json")), json.load(open(runs["restricted"] + "/matches.json"))
         print(f"{arm} {n}: " + ", ".join(f"c{c} {'TARGET ' if c in t else ''}{sc[c]['similarity']:.2f}/{sc[c]['style_image']}->"
@@ -91,7 +91,7 @@ for root, title in ((F, "23 cases"), (N, "8 new cases")):  # cases without an ad
         val = {"base": {n: old[f"{arm}_base", n] for n in names}, **val}
         for n in names:  # same numbers as the earlier evaluation
             if (arm, n, "rag") in new:
-                assert abs(new[arm, n, "rag"]["style_gram"] - old[{"orig": "orig_rag", "s12": "s12_rag10"}[arm], n]["style_gram"]) < 1e-3, n
+                assert abs(new[arm, n, "rag"]["style_gram"] - old["orig_rag", n]["style_gram"]) < 1e-3, n
         L += [f"\n## {title}, {arm} clusters ({sum((arm, n, 'rag') in new for n in names)} with a painting)",
               "| arm | " + " | ".join(MAIN) + " |", "|---" * 5 + "|"]
         L += [f"| {v} | " + " | ".join(f"{np.mean([val[v][n][k] for n in names]):.3f}" for k in MAIN) + " |" for v in val]

@@ -21,18 +21,17 @@ F, N, B, G, R = "outputs/rag_s12_full", "outputs/rag_s12_new", "outputs/rag/benc
 OUT = "outputs/rag_final"
 KEYS = [("content_lpips", -1), ("content_ssim", 1), ("style_gram", -1), ("palette_dist", -1),
         ("style_score", 1), ("block_gram", -1), ("csd_mean", 1), ("csd_max", 1)]
-ARMS = ["orig_base", "orig_fallback", "orig_rag", "orig_rag_r", "orig_rag_final", "s12_base", "s12_fallback", "s12_rag", "s12_rag_r", "oracle"]
+ARMS = ["orig_base", "orig_fallback", "orig_rag", "orig_rag_r", "orig_rag_final", "oracle"]
 
 
 def path(arm, n):
     new = n[0] == "N"
-    o, s = (f"{N}/orig", N) if new else (B, F)
+    o = f"{N}/orig" if new else B
     first = lambda *ps: next((p for p in ps if os.path.isfile(f"{p}/{n}/result.png")), None)  # noqa: E731
-    fo, fs = [f"{o}/fallback", f"{o}/base"], [f"{s}/fallback"]  # controls have no fallback run: no low cluster
+    fo = [f"{o}/fallback", f"{o}/base"]  # controls have no fallback run: no low cluster
     rr = f"{R}/orig"
     d = {"orig_base": [f"{o}/base"], "orig_fallback": fo, "orig_rag": [f"{N}/orig/rag" if new else f"{G}/full"] + fo,
          "orig_rag_r": [rr] + fo, "orig_rag_final": ["outputs/rag_nocap/full" if n.startswith("A01") else rr] + fo,
-         "s12_base": [f"{s}/base"], "s12_fallback": fs, "s12_rag": [f"{s}/rag10"] + fs, "s12_rag_r": [f"{R}/s12"] + fs,
          "oracle": [f"{N}/oracle"] if new else []}[arm]
     p = first(*d)
     return p and f"{p}/{n}/result.png"
@@ -82,8 +81,7 @@ if __name__ == "__main__":
                 L.append(f"| {a} | " + " | ".join(f"{np.mean([v[a, n][k] for n in ns]):.3f}" for k, _ in KEYS) + " |")
     L += ["\n## paired tests over all 31 cases (Wilcoxon, two-sided, uncorrected): first arm better / cases that differ, p"] + head
     for a, b in (("orig_rag_final", "orig_fallback"), ("orig_rag_final", "orig_rag"), ("orig_rag_final", "orig_base"),
-                 ("orig_rag_final", "s12_rag_r"), ("orig_rag", "orig_fallback"), ("orig_fallback", "orig_base"),
-                 ("s12_base", "orig_base"), ("s12_rag_r", "s12_fallback")):
+                 ("orig_rag", "orig_fallback"), ("orig_fallback", "orig_base")):
         c = []
         for k, s in KEYS:
             x = np.array([s * (v[a, n][k] - v[b, n][k]) for n in names])
