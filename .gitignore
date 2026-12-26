@@ -18,3 +18,6 @@ __pycache__/
 
 # logs / scratch
 *.log
+
+# WikiArt download (unclear license, never commit); set WIKIART_DIR or put/link it here
+data/

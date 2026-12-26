@@ -1,0 +1,74 @@
+# RAG benchmark CANDIDATES (general style transfer, hard pairs). Scan with --match_only, then freeze 20 into jobs_rag.txt.
+# Format: <name> <content> <styles...>
+# A = hard, subject's counterpart removed from the gallery, WikiArt/museum should have it
+# B = hard, style not covered by WikiArt (expected RAG failure)
+# O = oracle / positive control: same content + gallery WITH the counterpart (upper bound for RAG)
+A01_model_OP          content/model.jpg   style/OilPainting/*.png
+A02_model2_RO_no005   content/model_2.jpg style/Romanticism/Romanticism00[1-4].png style/Romanticism/Romanticism006.png
+A03_c0005_MOland      content/0005.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png
+A04_c0013_VGland      content/0013.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A05_c0007_FA_no001    content/0007.png style/Fauvism/F00[2-6].png
+A06_c0005_EXland      content/0005.png style/Expressionism/E003.png style/Expressionism/E004.png style/Expressionism/E006.png
+A07_ania_OP           content/ania.jpg style/OilPainting/*.png
+A08_c0003_MOland      content/0003.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png
+A09_c0012_EXland      content/0012.png style/Expressionism/E003.png style/Expressionism/E004.png style/Expressionism/E006.png
+A10_c0002_ROland      content/0002.png style/Romanticism/Romanticism001.png style/Romanticism/Romanticism003.png style/Romanticism/Romanticism006.png
+A11_c0006_FAland      content/0006.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png
+A12_c0010_VGland      content/0010.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A13_c0001_SKland      content/0001.png style/Sketch/S002.png style/Sketch/S004.png style/Sketch/S006.png style/Sketch/S008.png style/Sketch/S009.png style/Sketch/S010.png
+A14_c0002_CNmount     content/0002.png style/ChineseStyle/CN004.png style/ChineseStyle/CN005.png style/ChineseStyle/CN006.png style/ChineseStyle/CN007.png style/ChineseStyle/CN008.png style/ChineseStyle/CN009.png
+A15_c0015_AA          content/0015.png style/AcamenicArt/*.png
+A16_walkdog_MOland    content/rag/walking_dog.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png
+A17_vase_MOland       content/rag/vase_fruit.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png
+A18_vase_VGland       content/rag/vase_fruit.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A19_street_MOland     content/rag/street.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png
+A20_street_WCland     content/rag/street.png style/WaterColor/WC001.png style/WaterColor/WC004.png style/WaterColor/WC005.png
+A21_harbor_VGland     content/rag/harbor_boat.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A22_harbor_ROland     content/rag/harbor_boat.png style/Romanticism/Romanticism001.png style/Romanticism/Romanticism003.png style/Romanticism/Romanticism006.png
+B01_c0013_PAland      content/0013.png style/PixelArt/PA001.png style/PixelArt/PA002.png style/PixelArt/PA004.png style/PixelArt/PA008.png
+B02_c0001_CYcity      content/0001.png style/Cyberpunk/Cyberpunk001.png style/Cyberpunk/Cyberpunk002.png style/Cyberpunk/Cyberpunk003.png style/Cyberpunk/Cyberpunk004.png style/Cyberpunk/Cyberpunk005.png
+B03_model_ASland      content/model.jpg style/AnimeStyle/AS003.png style/AnimeStyle/AS005.png style/AnimeStyle/AS007.png style/AnimeStyle/AS008.png style/AnimeStyle/AS009.png
+B04_c0003_EMB         content/0003.png style/Embroidery/*.png
+B05_c0007_SA          content/0007.png style/StreetArt/SA00[1-3].png
+B06_c0004_PA009       content/0004.png style/PixelArt/PA009.png
+B07_vase_PAland       content/rag/vase_fruit.png style/PixelArt/PA001.png style/PixelArt/PA002.png style/PixelArt/PA004.png style/PixelArt/PA008.png
+B08_walkdog_CYcity    content/rag/walking_dog.png style/Cyberpunk/Cyberpunk001.png style/Cyberpunk/Cyberpunk002.png style/Cyberpunk/Cyberpunk003.png style/Cyberpunk/Cyberpunk004.png style/Cyberpunk/Cyberpunk005.png
+O02_model2_RO_all     content/model_2.jpg style/Romanticism/*.png
+O03_c0005_MOland+008  content/0005.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png style/Monet/Monet008.png
+O04_c0013_VGland+001  content/0013.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png style/VanGogh/VanGogh001.png style/VanGogh/VanGogh008.png
+O05_c0007_FA_all      content/0007.png style/Fauvism/*.png
+O06_c0005_EXland+001  content/0005.png style/Expressionism/E003.png style/Expressionism/E004.png style/Expressionism/E006.png style/Expressionism/E001.png
+O13_c0001_SKland+005  content/0001.png style/Sketch/S002.png style/Sketch/S004.png style/Sketch/S006.png style/Sketch/S008.png style/Sketch/S009.png style/Sketch/S010.png style/Sketch/S005.png
+O14_c0002_CNmount+010 content/0002.png style/ChineseStyle/CN004.png style/ChineseStyle/CN005.png style/ChineseStyle/CN006.png style/ChineseStyle/CN007.png style/ChineseStyle/CN008.png style/ChineseStyle/CN009.png style/ChineseStyle/CN010.png
+O17_vase_MOland+002   content/rag/vase_fruit.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png style/Monet/Monet002.png style/Monet/Monet005.png
+O18_vase_VGland+003   content/rag/vase_fruit.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png style/VanGogh/VanGogh003.png style/VanGogh/VanGogh012.png
+O20_street_WCland+002 content/rag/street.png style/WaterColor/WC001.png style/WaterColor/WC004.png style/WaterColor/WC005.png style/WaterColor/WC002.png style/WaterColor/WC003.png
+O21_harbor_VGland+016 content/rag/harbor_boat.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png style/VanGogh/VanGogh016.png
+O90_c0011_OP          content/0011.png style/OilPainting/*.png
+O91_c0014_WC          content/0014.png style/WaterColor/*.png
+
+# ---- round 2 (more A cases; user picked 8 of round 1) ----
+A23_vase_FAland       content/rag/vase_fruit.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png
+A24_vase_ROland       content/rag/vase_fruit.png style/Romanticism/Romanticism001.png style/Romanticism/Romanticism003.png style/Romanticism/Romanticism006.png
+A25_vase_EXland       content/rag/vase_fruit.png style/Expressionism/E003.png style/Expressionism/E004.png style/Expressionism/E006.png
+A26_model2_FA_no001   content/model_2.jpg style/Fauvism/F00[2-6].png
+A27_model_VGland      content/model.jpg style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A28_c0013_FAland      content/0013.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png
+A29_c0007_ROland      content/0007.png style/Romanticism/Romanticism001.png style/Romanticism/Romanticism003.png style/Romanticism/Romanticism006.png
+A30_c0013_CBnoface    content/0013.png style/Cubism/C001.png style/Cubism/C004.png
+A31_c0003_REN         content/0003.png style/Renaissance/*.png
+A32_c0006_REN         content/0006.png style/Renaissance/*.png
+A33_c0003_FAland      content/0003.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png
+A34_c0002_EXland      content/0002.png style/Expressionism/E003.png style/Expressionism/E004.png style/Expressionism/E006.png
+A35_c0006_VGland      content/0006.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A36_c0012_VGland      content/0012.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A37_walkdog_FAland    content/rag/walking_dog.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png
+A38_c0010_EXland      content/0010.png style/Expressionism/E003.png style/Expressionism/E004.png style/Expressionism/E006.png
+B09_c0005_PA004       content/0005.png style/PixelArt/PA004.png
+O23_vase_FAland+002   content/rag/vase_fruit.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png style/Fauvism/F002.png
+O24_vase_ROland+004   content/rag/vase_fruit.png style/Romanticism/Romanticism001.png style/Romanticism/Romanticism003.png style/Romanticism/Romanticism006.png style/Romanticism/Romanticism004.png
+O26_model2_FA_all     content/model_2.jpg style/Fauvism/*.png
+O27_model_VGland+001  content/model.jpg style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png style/VanGogh/VanGogh001.png style/VanGogh/VanGogh005.png
+O28_c0013_FAland+001  content/0013.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png style/Fauvism/F001.png
+O29_c0007_ROland+005  content/0007.png style/Romanticism/Romanticism001.png style/Romanticism/Romanticism003.png style/Romanticism/Romanticism006.png style/Romanticism/Romanticism005.png
+O30_c0013_CB+002      content/0013.png style/Cubism/C001.png style/Cubism/C004.png style/Cubism/C002.png style/Cubism/C003.png

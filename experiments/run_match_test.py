@@ -93,7 +93,24 @@ def save_match_vis(content_path, content_mask, style_paths, style_masks, matches
     plt.close(fig)
 
 
+def rag_targets(rag_dir, name, styles):
+    """{content cluster: index in styles of the painting chosen for it}, from retrieve.py / gram_gate.py / s12_prepare.py."""
+    import glob
+    fs = [f for x in ("gated.json", "retrieval.json") for f in glob.glob(f"{rag_dir}/**/{name}/{x}", recursive=True)]
+    if not fs:  # retrieve.py writes no record when no region is below tau: nothing was added
+        print(f"--rag_dir: no retrieval record for {name} in {rag_dir} -> no painting added")
+        return {}
+    base, out = [os.path.basename(s) for s in styles], {}
+    for c in json.load(open(fs[0]))["low_clusters"]:
+        p = c["gated"] if "gated" in c else c.get("chosen")
+        if p and os.path.basename(p) in base:
+            out[c["cluster"]] = base.index(os.path.basename(p))
+    return out
+
+
 def main(args):
+    if args.rag_dir:
+        args.added_for = json.dumps(rag_targets(args.rag_dir, os.path.basename(os.path.normpath(args.output_folder)), args.style_images))
     os.makedirs(args.output_folder, exist_ok=True)
     with open(os.path.join(args.output_folder, "args.json"), "w") as f:
         json.dump(vars(args), f, indent=2)
@@ -103,6 +120,7 @@ def main(args):
     controller = utils.Controller(self_layers=(args.start_layer, args.end_layer))
     pipe = FallbackStyleGallery.from_pretrained(args.model_name, scheduler=scheduler, safety_checker=None).to(device)
     pipe.configure_fallback(tau=args.fb_tau, mode=args.fb_mode, weight=args.fb_weight)
+    pipe.configure_added(json.loads(args.added_for) if args.added_for else None)
     pipe.extractor = pipe.unet
     torch.manual_seed(args.seed)
 
@@ -129,8 +147,10 @@ def main(args):
             args.content_image, args.style_images, steps=args.noise_steps, use_sam=False, use_depth=True,
             content_original_mask=content_mask,
         )
+    c_lab = mask_to_np(content_dict["mask"])
     matches = {
         str(int(k)): {
+            "area": float((c_lab == int(k)).mean()),  # fraction of the content image in this cluster
             "style_dict_index": int(v["style_dict_index"]),
             "style_image": os.path.basename(args.style_images[int(v["style_dict_index"])]),
             "style_cluster": int(v["style_cluster"]),
@@ -141,6 +161,7 @@ def main(args):
     }
     with open(os.path.join(args.output_folder, "matches.json"), "w") as f:
         json.dump(matches, f, indent=2)
+    np.save(os.path.join(args.output_folder, "clusters.npy"), c_lab)  # content cluster label map (for RAG crops)
     print("matches:", json.dumps(matches))
 
     save_match_vis(args.content_image, content_dict["mask"], args.style_images,
@@ -180,5 +201,9 @@ if __name__ == "__main__":
     p.add_argument("--c_ratio_obj", type=float, default=None,
                    help="content-loss weight inside the object mask (default: same as --c_ratio everywhere)")
     p.add_argument("--refresh_cache", action="store_true", help="delete the content's precompute cache so the mask is used")
+    p.add_argument("--added_for", default=None,
+                   help='JSON {content cluster: index in --style_images} of retrieved paintings; each is only usable by its cluster')
+    p.add_argument("--rag_dir", default=None,
+                   help="retrieval output folder: fill --added_for from the record of this run (= basename of --output_folder)")
     p.add_argument("--match_only", action="store_true", help="only cluster+match (fills the precompute cache)")
     main(p.parse_args())
