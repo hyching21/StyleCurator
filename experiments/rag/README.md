@@ -100,6 +100,7 @@ EXTRA_ARGS="--fb_tau 0.35 --fb_mode global --rag_dir outputs/my_rag/ret" \
 | `../fallback_pipeline.py`、`../run_match_test.py` | 生成：fallback 與「補進的畫只給對應區域」（`--rag_dir` / `--added_for`） |
 | `style_metrics.py` | Style Score、Block Gram、CSD 指標 |
 | `eval_rag.py`、`summary_table.py`、`final_sheet.py` | 實驗評估、總表與對照圖（讀本機 `outputs/` 下的實驗結果） |
+| `eval40.py`、`final_eval.py` | 40 個困難案例的評估（需要另外準備 `outputs/` 下的案例清單與實驗結果） |
 | `color_sep.py` | `RESULTS.md` 方法 5：fallback + 顏色分離 |
 | `RESULTS.md` | 實驗紀錄 |
 
