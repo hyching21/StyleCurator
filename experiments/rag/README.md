@@ -99,7 +99,8 @@ EXTRA_ARGS="--fb_tau 0.35 --fb_mode global --rag_dir outputs/my_rag/ret" \
 | `gram_gate.py`、`gate_jobs.py` | Gram 門檻與生成用的 job 檔 |
 | `../fallback_pipeline.py`、`../run_match_test.py` | 生成：fallback 與「補進的畫只給對應區域」（`--rag_dir` / `--added_for`） |
 | `style_metrics.py` | Style Score、Block Gram、CSD 指標 |
-| `eval_rag.py`、`final_eval.py`、`eval40.py`、`restrict_eval.py` 等 | 實驗評估與對照圖（讀本機 `outputs/` 下的實驗結果） |
+| `eval_rag.py`、`summary_table.py`、`final_sheet.py` | 實驗評估、總表與對照圖（讀本機 `outputs/` 下的實驗結果） |
+| `color_sep.py` | `RESULTS.md` 方法 5：fallback + 顏色分離 |
 | `RESULTS.md` | 實驗紀錄 |
 
 `../jobs_rag.txt` 是實驗用的 23 組（A：WikiArt 有對應畫派；B：沒有；O：對照組），其中 A01、A02、A26 需要自備人像照，在檔案中已註解，`../jobs_rag_candidates.txt` 是挑選前的候選組合。
