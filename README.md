@@ -1,4 +1,4 @@
-# StyleGallery：硬配對分析、低信心 Fallback、RAG、Generator、語意分群與 Painterly Harmonization
+# StyleCurator: Filling Missing References in Semantic Style Transfer
 
 本 repo 基於 [iiiiiiiword/StyleGallery](https://github.com/iiiiiiiword/StyleGallery)（CVPR 2026，MIT License）修改。
 原作者的說明保留在 [docs/README_upstream.md](docs/README_upstream.md)。
