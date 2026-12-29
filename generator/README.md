@@ -31,8 +31,8 @@ generated image that shows the missing object in the gallery's style, and uses i
 
 ## Installation
 
-1. Create the environment and download the StyleGallery weights as described in the [main README](../README.md),
-   section 1. `requirements_min.txt` already contains everything this module needs (tested with Python 3.10,
+1. Create the environment and download the StyleGallery weights as described in the [main README](../README.md).
+   `requirements_min.txt` already contains everything this module needs (tested with Python 3.10,
    torch 2.6.0, diffusers 0.36.0, transformers 4.57.6). Qwen3-VL needs transformers 4.57 or later.
 2. The models below are public and need no token. They are downloaded to the Hugging Face cache on first use
    (set `HF_HOME` to change the location), or in advance:
