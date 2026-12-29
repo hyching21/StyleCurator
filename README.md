@@ -1,14 +1,17 @@
-# StyleGallery：硬配對分析、低信心 Fallback 與 Painterly Harmonization
+# StyleGallery：硬配對分析、低信心 Fallback、RAG、Generator、語意分群與 Painterly Harmonization
 
 本 repo 基於 [iiiiiiiword/StyleGallery](https://github.com/iiiiiiiword/StyleGallery)（CVPR 2026，MIT License）修改。
 原作者的說明保留在 [docs/README_upstream.md](docs/README_upstream.md)。
 
-我們在原方法上做了四件事：
+我們在原方法上做了這些事：
 
 1. **分析弱點**：原方法對每個 content 區域都取相似度最高的 style 區域（argmax，沒有門檻）。當 gallery 裡沒有對應語意時，區域會被「硬配」到錯的地方。
 2. **低信心 fallback**：相似度 < τ（0.35）的區域，改用整個 gallery 的 global style loss（`global`），或降低風格強度（`weak`）。
 3. **物件區域 content 權重**（`--c_ratio_obj`）：mask 內外使用不同的 content loss 權重。
 4. **應用：painterly harmonization**：把去背物件貼進名畫，讓物件畫風融入畫作，背景保持原畫。
+5. **RAG**：替風格庫沒有對應的區域，從 WikiArt 檢索一張畫補進來。見 [experiments/rag/README.md](experiments/rag/README.md)。
+6. **Reference Generator**：替沒有對應的區域，用 SDXL 生成一張同風格的參考圖。見 [generator/README.md](generator/README.md)。
+7. **語意分群**（預設關閉）：配對前用 Qwen3-VL、Grounding DINO 和 SAM 修正 content 的分群，另有固定詞表版可供比較。見 [clustering/README.md](clustering/README.md)。
 
 ---
 
@@ -18,7 +21,7 @@
 
 ```bash
 conda create -n StyleGallery python=3.10
-conda activate StyleGalleryvs/StyleGallery
+conda activate StyleGallery
 pip install -r requirements_min.txt
 ```
 
@@ -60,6 +63,7 @@ pretrained_models/
 
 - 原本的 `runwayml/stable-diffusion-v1-5` 已從 Hugging Face 下架，上面用的是官方鏡像 `stable-diffusion-v1-5/stable-diffusion-v1-5`。資料夾名稱維持 `runwayml_stable-diffusion-v1-5`，因為程式碼寫死這個路徑。
 
+- **RAG、Generator、語意分群**：需要另外下載資料或模型，步驟在各自的 README。只用原方法、fallback 或 harmonization 時不需要。
 - **LPIPS / VGG16**：評估腳本第一次執行時，會自動下載到 `$TORCH_HOME`。
 - **前處理快取**：pipeline 的前處理結果（DDIM inversion、分群）會存在圖檔旁邊的 `processed_data/`，下次自動重用。這些也不在 repo 內。
 
@@ -101,6 +105,25 @@ python app.py
 | `--refresh_cache` | 刪掉 content 的前處理快取後重算。換 mask 時必須加，否則會沿用舊的分群 |
 | `--match_only` | 只做分群和配對，不跑風格轉換 |
 
+### RAG、Generator 與語意分群
+
+先依各自的 README 下載資料和模型，再從 repo 根目錄執行：
+
+```bash
+# RAG：my_jobs.txt 每行是「名稱 content style...」，最後的 0 是 GPU 編號
+bash experiments/run_rag.sh my_jobs.txt outputs/my_rag 0
+
+# Reference Generator
+CUDA_VISIBLE_DEVICES=0 python -m generator.run \
+  --content_image content/0001.png --style_images style/Cyberpunk/Cyberpunk00[1-5].png \
+  --output_folder outputs/generator/cat_cyberpunk
+```
+
+語意分群是開關，不是獨立的流程：在指令前加上 `SEMANTIC_CLUSTERING=1`（VLM 版）或 `SEMANTIC_CLUSTERING=fixed`（固定詞表版），就能搭配原方法、fallback、RAG 或 Generator。
+切換開關時請換一個輸出資料夾，否則批次腳本會跳過已完成的結果。
+
+RAG 和 Generator 是兩種各自獨立的補參考圖方法，目前沒有同時使用兩者的流程。
+
 ### 復現各實驗
 
 先 `conda activate` 環境（`.sh` 腳本會使用目前的 `python`，也可以用 `PY=/path/to/python bash ...` 指定）。以下的 `0` 都是 GPU 編號。結果寫到 `outputs/` 下，已跑過的 run 會自動跳過。
@@ -118,14 +141,14 @@ bash experiments/run_jobs.sh 0 experiments/jobs_cn_ab.txt outputs/match_test
 bash experiments/run_jobs.sh 0 experiments/jobs_lineart.txt outputs/lineart
 EXTRA_ARGS="--c_ratio 0.15" NAME_SUFFIX=_c0.15 bash experiments/run_jobs.sh 0 experiments/jobs_lineart.txt outputs/lineart
 
-# (4) 人像照轉 OilPainting / LineDrawing → outputs/model/
+# (4) 人像照轉 OilPainting / LineDrawing → outputs/model/（需自備人像照，見下方說明）
 bash experiments/run_jobs.sh 0 experiments/jobs_model.txt outputs/model
 
 # (5) Fallback：每個 case 跑 base / global / weak → outputs/fallback/，然後評估
 bash experiments/run_fallback.sh 0 .
 python experiments/eval_fallback.py                  # → outputs/fallback/metrics.csv 和成對差異
 python experiments/score_distribution.py             # 需要先跑完 (1)(2)(5)；→ 分數分布圖、AUROC
-python experiments/vis_fallback.py outputs/fallback/gC_model2_Romanticism_no005   # 單一 case 的詳細對照圖
+python experiments/vis_fallback.py outputs/fallback/gB_c0010_AB_nomatch   # 單一 case 的詳細對照圖
 
 # (6) Painterly harmonization（15 組，合成圖已放在 content/harmony/）→ outputs/harmony/
 bash experiments/run_harmony_all.sh 0
@@ -134,6 +157,7 @@ python experiments/harmony_table.py                  # → harmony_table.md
 python experiments/harmony_overview.py               # → overview.png（全部 15 組）
 ```
 
+- job 檔中以 `#-` 開頭的行需要 `model.jpg`、`model_2.jpg` 或 `ania.jpg`。這三張圖的授權未確認，所以不放在 repo；沒有自備圖片時，重跑的組數會比第 4 節的結果少。
 - 單跑一組 harmonization：`bash experiments/run_harmony_all.sh 0 chicken_MO011`（第二個參數是名稱的 regex）。
 - 自己做新的合成圖：
 
@@ -188,7 +212,13 @@ python experiments/harmony_overview.py               # → overview.png（全部
 | `harmony_table.py` | 產生量化總表 → `outputs/harmony/harmony_table.md` |
 | `harmony_overview.py` | 多組合成的總覽圖。可用環境變數 `HCOLS` 指定要放哪些欄位 |
 
+### RAG
+
+`run_rag.sh` 是最終方法的執行入口，其餘程式在 `rag/`，說明見 [experiments/rag/README.md](experiments/rag/README.md)，結果見 [experiments/rag/RESULTS.md](experiments/rag/RESULTS.md)。
+
 其他資料夾：
+- `generator/`：Reference Generator。
+- `clustering/`：語意分群。
 - `objects/`：去背後的物件。
 - `content/harmony/`：15 組合成圖和 mask。
 - `content/trans_*.png`：原始物件照片。
@@ -277,3 +307,4 @@ Fallback 開 vs 關（6 組有觸發 fallback 的合成圖）：
 
 - 原方法：Boyu He et al., *StyleGallery: Training-free and Semantic-aware Personalized Style Transfer from Arbitrary Image References*, CVPR 2026。[Code](https://github.com/iiiiiiiword/StyleGallery)
 - 使用的預訓練模型：Stable Diffusion 1.5、DINOv2、Depth-Anything V2、LPIPS。
+- RAG、Generator 和語意分群另外使用：CLIP ViT-L/14、SDXL、IP-Adapter（InstantStyle）、ControlNet Canny、Qwen3-VL-2B、Grounding DINO、Segment Anything。

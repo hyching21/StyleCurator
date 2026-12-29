@@ -1,0 +1,41 @@
+# Lines starting with "#-" need a content photo that is not in this repo (model.jpg, model_2.jpg, ania.jpg):
+# add the photo to content/ and remove "#- " to run them.
+# RAG benchmark — FROZEN 2026-12-09. Do not edit; compare every method on exactly these runs.
+# Selection: --match_only scan (experiments/rag_scan_summary.py: hard = a cluster with area>=0.10 has match<0.35;
+# control = every such cluster >=0.44), then the original result was checked by eye for a visible failure.
+# Format: <name> <content> <styles...>   (candidates and their scores: experiments/jobs_rag_candidates.txt, outputs/rag_scan/summary.md)
+
+# A: hard, the gallery style has a WikiArt counterpart (12)
+#- A01_model_OP          content/model.jpg   style/OilPainting/*.png
+#- A02_model2_RO_no005   content/model_2.jpg style/Romanticism/Romanticism00[1-4].png style/Romanticism/Romanticism006.png
+A04_c0013_VGland      content/0013.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+A05_c0007_FA_no001    content/0007.png style/Fauvism/F00[2-6].png
+A08_c0003_MOland      content/0003.png style/Monet/Monet001.png style/Monet/Monet003.png style/Monet/Monet006.png style/Monet/Monet007.png style/Monet/Monet010.png style/Monet/Monet011.png
+A09_c0012_EXland      content/0012.png style/Expressionism/E003.png style/Expressionism/E004.png style/Expressionism/E006.png
+A11_c0006_FAland      content/0006.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png
+A13_c0001_SKland      content/0001.png style/Sketch/S002.png style/Sketch/S004.png style/Sketch/S006.png style/Sketch/S008.png style/Sketch/S009.png style/Sketch/S010.png
+#- A26_model2_FA_no001   content/model_2.jpg style/Fauvism/F00[2-6].png
+A30_c0013_CBnoface    content/0013.png style/Cubism/C001.png style/Cubism/C004.png
+A33_c0003_FAland      content/0003.png style/Fauvism/F003.png style/Fauvism/F004.png style/Fauvism/F005.png style/Fauvism/F006.png
+A35_c0006_VGland      content/0006.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png
+
+# B: hard, the gallery style is not in WikiArt (expected RAG failure) (7)
+B01_c0013_PAland      content/0013.png style/PixelArt/PA001.png style/PixelArt/PA002.png style/PixelArt/PA004.png style/PixelArt/PA008.png
+B02_c0001_CYcity      content/0001.png style/Cyberpunk/Cyberpunk001.png style/Cyberpunk/Cyberpunk002.png style/Cyberpunk/Cyberpunk003.png style/Cyberpunk/Cyberpunk004.png style/Cyberpunk/Cyberpunk005.png
+B04_c0003_EMB         content/0003.png style/Embroidery/*.png
+B06_c0004_PA009       content/0004.png style/PixelArt/PA009.png
+B07_vase_PAland       content/rag/vase_fruit.png style/PixelArt/PA001.png style/PixelArt/PA002.png style/PixelArt/PA004.png style/PixelArt/PA008.png
+B08_walkdog_CYcity    content/rag/walking_dog.png style/Cyberpunk/Cyberpunk001.png style/Cyberpunk/Cyberpunk002.png style/Cyberpunk/Cyberpunk003.png style/Cyberpunk/Cyberpunk004.png style/Cyberpunk/Cyberpunk005.png
+B09_c0005_PA004       content/0005.png style/PixelArt/PA004.png
+
+# C: positive controls, already matched (RAG should not trigger) (4)
+O90_c0011_OP          content/0011.png style/OilPainting/*.png
+O91_c0014_WC          content/0014.png style/WaterColor/*.png
+O14_c0002_CNmount+010 content/0002.png style/ChineseStyle/CN004.png style/ChineseStyle/CN005.png style/ChineseStyle/CN006.png style/ChineseStyle/CN007.png style/ChineseStyle/CN008.png style/ChineseStyle/CN009.png style/ChineseStyle/CN010.png
+O21_harbor_VGland+016 content/rag/harbor_boat.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png style/VanGogh/VanGogh016.png
+
+# Oracle references (not part of the 23): the A gallery with its removed counterpart put back = upper bound
+#- O02_model2_RO_all     content/model_2.jpg style/Romanticism/*.png
+O04_c0013_VGland+001  content/0013.png style/VanGogh/VanGogh002.png style/VanGogh/VanGogh006.png style/VanGogh/VanGogh007.png style/VanGogh/VanGogh014.png style/VanGogh/VanGogh015.png style/VanGogh/VanGogh017.png style/VanGogh/VanGogh001.png style/VanGogh/VanGogh008.png
+O05_c0007_FA_all      content/0007.png style/Fauvism/*.png
+#- O26_model2_FA_all     content/model_2.jpg style/Fauvism/*.png

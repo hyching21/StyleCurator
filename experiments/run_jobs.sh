@@ -7,10 +7,12 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID  # make GPU ids match nvidia-smi
 GPU=$1; JOBS=$2; ROOT=${3:-outputs/match_test}; FILTER=${4:-.}
 PY=${PY:-python}  # override: PY=/path/to/python bash ...
 EXTRA_ARGS=${EXTRA_ARGS:-}   # e.g. EXTRA_ARGS="--c_ratio 0.15"; NAME_SUFFIX appended to run dir
+DONE_FILE=result.png
+case " $EXTRA_ARGS " in *" --match_only "*) DONE_FILE=matches.json ;; esac
 
 grep -vE '^\s*(#|$)' "$JOBS" | grep -E "$FILTER" | while read -r NAME CONTENT STYLES; do
   OUT=$ROOT/$NAME${NAME_SUFFIX:-}
-  if [ -f "$OUT/result.png" ]; then echo "skip $OUT"; continue; fi
+  if [ -f "$OUT/$DONE_FILE" ]; then echo "skip $OUT"; continue; fi
   mkdir -p "$OUT"
   echo "=== $(date +%T) GPU$GPU $OUT"
   # shellcheck disable=SC2086  # STYLES may contain globs on purpose
