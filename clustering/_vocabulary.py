@@ -1,6 +1,7 @@
 """Interpret full phrases before individual detector tokens."""
 import re
 from . import _geometry as geometry
+from ._settings import MODE
 
 GARMENTS={"shirt","jacket","coat","suit"}
 AUXILIARY={"skin_candidate","garment_guard","building_part","ambiguous"}
@@ -14,6 +15,8 @@ KNOWN = GARMENTS | geometry.ANIMALS | BACKGROUND | {"person","face","window","ho
 
 
 def terms(text):
+    if MODE.get()=="fixed":
+        return set(re.findall(r"[a-z]+",text.lower()))
     # Map only tokens consumed by existing rules. Keep the detector's actual text unchanged.
     out=set()
     for word in re.findall(r"[a-z]+",text.lower()):
@@ -50,7 +53,10 @@ def semantics(raw,roles):
     if kind in ("skin_candidate","garment_guard","garment") and roles.get(label):
         singles={"person"} if kind=="skin_candidate" else {"shirt"}
     if kind=="building":
-        singles.add("building")
+        if MODE.get()!="fixed":
+            singles.add("building")
+        elif "skyscraper" in singles:
+            singles={"building"}
     if kind=="water" and singles&{"sea","lake"}:
         singles={"water"}
     if roles_present&{"skin_candidate","garment_guard"}:

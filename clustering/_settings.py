@@ -1,5 +1,11 @@
 """Fixed inference parameters. No image names or evaluation targets."""
+from contextvars import ContextVar
+
 import numpy as np
+
+# "vlm": Qwen3-VL names the image content. "fixed": the 41-term list below, extended for the follow-up search.
+# Engine.run sets it for one image. The rules that differ between the two modes read it.
+MODE = ContextVar("clustering_mode", default="vlm")
 
 RULES = {"threads":8,"seed":42,"inversion_steps":15,"grid":64,"resolution":512,"point_grid":16,
          "point_batch":16,"grounding_box_threshold":.35,"grounding_text_threshold":.25,"box_dedup":.85,
@@ -55,6 +61,17 @@ ROLE_ALIASES = {'animal': ['giraffe'],
                     'hand',
                     'exposed skin'],
  'water': ['sea', 'lake']}
+
+
+# Fixed-term mode only: V0 is the first pass, V1 the clothing/building follow-up, V2 the animal check.
+WORDS = ("person. face. hair. shirt. jacket. coat. suit. dog. cat. bird. bear. elephant. horse. cow. deer. "
+         "fruit. apple. bottle. kettle. cup. bowl. backpack. umbrella. chair. potted plant. plant. flower. "
+         "tree. bush. building. house. bridge. roof. wall. window. sky. cloud. mountain. water. grass. shadow.")
+PORTRAIT = ['neck', 'ear', 'bare shoulder', 'upper arm', 'forearm', 'hand', 'exposed skin', 'tank top',
+ 'camisole', 'sleeveless top', 't-shirt', 'blouse', 'sweater', 'blazer', 'hoodie', 'sleeve']
+GENERAL = ['giraffe', 'vase', 'boat', 'ship', 'sea', 'lake', 'skyscraper', 'balcony']
+BASE = WORDS.rstrip(".").split(". ")
+VOCAB = {"V0": BASE, "V1": BASE + PORTRAIT, "V2": BASE + PORTRAIT + GENERAL}
 
 
 def canonical(labels):

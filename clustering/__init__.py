@@ -1,10 +1,20 @@
 """Public API for content-only semantic clustering refinement. Models are loaded on first use."""
+import os
 from pathlib import Path
 import threading
 
-__all__ = ["refine_mask", "refine_content", "release_models"]
+__all__ = ["mode_from_env", "refine_mask", "refine_content", "release_models"]
 _lock = threading.RLock()
 _engines = {}
+
+
+def mode_from_env():
+    """SEMANTIC_CLUSTERING: unset or 0 = off (None), 1 or vlm = VLM phrases, fixed = the 41-term list."""
+    value = os.environ.get("SEMANTIC_CLUSTERING", "0").strip().lower()
+    modes = {"": None, "0": None, "1": "vlm", "vlm": "vlm", "fixed": "fixed"}
+    if value not in modes:
+        raise ValueError(f"SEMANTIC_CLUSTERING must be 0, 1, vlm or fixed, got {value!r}")
+    return modes[value]
 
 
 def release_models():
@@ -27,15 +37,18 @@ def _get_engine(device):
     return _engines[device]
 
 
-def refine_mask(image, mask, *, device=None, return_info=False):
+def refine_mask(image, mask, *, device=None, return_info=False, mode="vlm"):
     """Refine a 64x64 integer label map. Inputs are a path or PIL RGB image and a
     torch.Tensor or numpy.ndarray. Return a new mask on its original device.
+    mode is "vlm" or "fixed", see mode_from_env.
     No reference image, annotation, example identifier or test data is used.
     """
     import numpy as np
     from PIL import Image
     import torch
 
+    if mode not in ("vlm", "fixed"):
+        raise ValueError(f"mode must be 'vlm' or 'fixed', got {mode!r}")
     is_tensor = torch.is_tensor(mask)
     if not is_tensor and not isinstance(mask, np.ndarray):
         raise TypeError("mask must be an integer Tensor or NumPy array")
@@ -60,7 +73,7 @@ def refine_mask(image, mask, *, device=None, return_info=False):
     original = raw.astype(np.int32, copy=True)
     # SAM's predictor keeps per-image state. Do not interleave concurrent images.
     with _lock, torch.autocast(device_type=device.type, enabled=False):
-        labels, info = _get_engine(device).run(rgb, original)
+        labels, info = _get_engine(device).run(rgb, original, mode)
     if labels.shape != raw.shape or labels.min() < 0 or labels.max() > np.iinfo(raw.dtype).max:
         raise ValueError("Result not representable in input mask dtype. Use int32 or int64.")
     result = labels.astype(raw.dtype, copy=True)
@@ -70,10 +83,10 @@ def refine_mask(image, mask, *, device=None, return_info=False):
     return (result, info) if return_info else result
 
 
-def refine_content(content_dict, image_path=None, *, device=None, verbose=True):
+def refine_content(content_dict, image_path=None, *, device=None, verbose=True, mode="vlm"):
     """Return a shallow copy with just 'mask' replaced. Call before cluster matching."""
     image = content_dict["image"] if image_path is None else image_path
-    mask, report = refine_mask(image, content_dict["mask"], device=device, return_info=True)
+    mask, report = refine_mask(image, content_dict["mask"], device=device, return_info=True, mode=mode)
     if verbose:
         for item in report["vocabulary"]:
             print(f"[Semantic Clustering] {item['target']} ({item['seconds']:.2f}s) "

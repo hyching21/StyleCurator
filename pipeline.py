@@ -444,11 +444,11 @@ class StyleGallery(StableDiffusionPipeline):
             )
             style_dict_list.append(style_dict)
 
-        # Optional semantic clustering (SEMANTIC_CLUSTERING=1): only change the in-memory content mask, before matching.
-        if (os.environ.get("SEMANTIC_CLUSTERING", "0") == "1"
-                and content_original_mask is None and not use_sam):
-            from clustering import refine_content
-            content_dict = refine_content(content_dict, content_image_path, device=self.device)
+        # Optional semantic clustering (SEMANTIC_CLUSTERING=1 or fixed): only change the in-memory content mask, before matching.
+        from clustering import mode_from_env, refine_content
+        clustering_mode = mode_from_env()
+        if clustering_mode and content_original_mask is None and not use_sam:
+            content_dict = refine_content(content_dict, content_image_path, device=self.device, mode=clustering_mode)
 
         cluster_matches = self.match_content_style_clusters(
             content_dict['unet_feature'],

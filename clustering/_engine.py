@@ -1,4 +1,4 @@
-"""Content-conditioned detection with at most one targeted follow-up."""
+"""Detection from VLM phrases or the fixed 41 terms, with at most one targeted follow-up."""
 from time import perf_counter
 
 import numpy as np
@@ -7,14 +7,14 @@ from PIL import Image
 from segment_anything import SamPredictor, sam_model_registry
 from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
 
-from ._settings import RULES, SETTINGS, ROLE_ALIASES
+from ._settings import MODE, RULES, SETTINGS, ROLE_ALIASES, VOCAB
 from ._prompts import vocabulary
 from ._animals import box_gate
 from ._buildings import branch
 from ._geometry import EMPTY, scene
 from ._masks import reduce_boxes
 from ._policy import View, decide, kind
-from ._vocabulary import AUXILIARY, semantics
+from ._vocabulary import AUXILIARY, semantics, terms
 
 
 class Engine:
@@ -106,7 +106,11 @@ class Engine:
             for raw,b,s in zip(results["text_labels"],results["boxes"].tolist(),results["scores"].tolist()):
                 # A targeted question is not evidence of the returned object's role.
                 # For example, a building follow-up on a landscape may return "tree".
-                kind,aliases=semantics(raw,self.roles)
+                # The first fixed-term pass reads the 41 terms literally, without the aliases.
+                literal=MODE.get()=="fixed" and self.vocab_key=="V0"
+                kind,aliases=semantics(raw,{} if literal else self.roles)
+                if literal:
+                    aliases=sorted(terms(raw))
                 valid=bool(np.isfinite(b).all())
                 boxes.append(dict(ordinal=len(boxes),term=raw,role=kind,semantic_tokens=aliases,
                                   score=float(s),raw_box=b if valid else None,box=np.clip(b,0,512).tolist() if valid else None,
@@ -167,7 +171,7 @@ class Engine:
     def _base(self, tile, original, words):
         self.reset("V0")
         boxes, kept, _ = self.locate(tile, 800, words)
-        if not kept:
+        if not kept and MODE.get() != "fixed":
             return original.copy(), "no_boxes" if words else "empty_vocabulary"
         pure, clouds = scene(kept)
         if pure and not clouds:
@@ -197,9 +201,15 @@ class Engine:
         return labels, "normal"
 
     @torch.inference_mode()
-    def run(self, image, original):
+    def run(self, image, original, mode="vlm"):
         tile = image.resize((512, 512), Image.Resampling.BICUBIC)
+        token = MODE.set(mode)
         try:
+            if mode == "fixed":
+                base, route = self._base(tile, original, VOCAB["V0"])
+                labels, reason, lookup = decide(original, base, self._view(),
+                                                lambda version, target: self._additional(tile, version, VOCAB[version]))
+                return labels, dict(first_pass=route, extra_search=lookup, decision=reason, vocabulary=[])
             with vocabulary(self.dino.device) as vlm:
                 words = vlm.generate(image, "content")
                 base, route = self._base(tile, original, words)
@@ -221,6 +231,7 @@ class Engine:
                                     vocabulary=vlm.history, qwen_load_seconds=vlm.load_seconds,
                                     searches=searches)
         finally:
+            MODE.reset(token)
             self.sam[1024].reset_image()
             self.mask_log = []
 

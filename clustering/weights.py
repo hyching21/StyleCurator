@@ -83,6 +83,7 @@ def prepare_qwen(check):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Only check files already on disk")
+    parser.add_argument("--fixed", action="store_true", help="Fixed-term mode only: skip Qwen3-VL")
     args = parser.parse_args()
     if not args.check:
         dino, sam = locations()
@@ -92,4 +93,5 @@ if __name__ == "__main__":
         _download(SAM_URL, sam, PINS["sam"])
     for path in verify():
         print(f"Verified {path}")
-    print(f"Verified {prepare_qwen(args.check)}")
+    if not args.fixed:
+        print(f"Verified {prepare_qwen(args.check)}")

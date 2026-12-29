@@ -11,7 +11,7 @@
 4. **應用：painterly harmonization**：把去背物件貼進名畫，讓物件畫風融入畫作，背景保持原畫。
 5. **RAG**：替風格庫沒有對應的區域，從 WikiArt 檢索一張畫補進來。見 [experiments/rag/README.md](experiments/rag/README.md)。
 6. **Reference Generator**：替沒有對應的區域，用 SDXL 生成一張同風格的參考圖。見 [generator/README.md](generator/README.md)。
-7. **語意分群**（預設關閉）：配對前用 Qwen3-VL、Grounding DINO 和 SAM 修正 content 的分群。見 [clustering/README.md](clustering/README.md)。
+7. **語意分群**（預設關閉）：配對前用 Qwen3-VL、Grounding DINO 和 SAM 修正 content 的分群，另有固定詞表版可供比較。見 [clustering/README.md](clustering/README.md)。
 
 ---
 
@@ -119,7 +119,7 @@ CUDA_VISIBLE_DEVICES=0 python -m generator.run \
   --output_folder outputs/generator/cat_cyberpunk
 ```
 
-語意分群是開關，不是獨立的流程：在指令前加上 `SEMANTIC_CLUSTERING=1`，就能搭配原方法、fallback、RAG 或 Generator。
+語意分群是開關，不是獨立的流程：在指令前加上 `SEMANTIC_CLUSTERING=1`（VLM 版）或 `SEMANTIC_CLUSTERING=fixed`（固定詞表版），就能搭配原方法、fallback、RAG 或 Generator。
 切換開關時請換一個輸出資料夾，否則批次腳本會跳過已完成的結果。
 
 RAG 和 Generator 是兩種各自獨立的補參考圖方法，目前沒有同時使用兩者的流程。
